@@ -1,14 +1,14 @@
 // view-saju.js — 사주 풀이 화면
-import { EL, ELEMENTS, STEMS, BRANCHES, PILLAR_MEANING, GROUPS } from './saju/data.js?v=18';
-import { STRENGTH_CUTS } from './saju/analyze.js?v=18';
-import { esc, pct } from './util.js?v=18';
-import { caution } from './view-face.js?v=18';
-import { ILJU } from './content/ilju.js?v=18';
-import { gyeokOf, unseongOf } from './content/gyeok.js?v=18';
-import { buildReading } from './saju/reading.js?v=18';
-import { readingBody } from './view-reading.js?v=18';
-import { buildLifeFlow } from './saju/life-flow.js?v=18';
-import { lifeFlowBody } from './view-flow.js?v=18';
+import { EL, ELEMENTS, STEMS, BRANCHES, PILLAR_MEANING, GROUPS } from './saju/data.js?v=19';
+import { STRENGTH_CUTS } from './saju/analyze.js?v=19';
+import { esc, pct } from './util.js?v=19';
+import { caution } from './view-face.js?v=19';
+import { ILJU } from './content/ilju.js?v=19';
+import { gyeokOf, unseongOf } from './content/gyeok.js?v=19';
+import { buildReading } from './saju/reading.js?v=19';
+import { readingBody } from './view-reading.js?v=19';
+import { buildLifeFlow } from './saju/life-flow.js?v=19';
+import { lifeFlowBody } from './view-flow.js?v=19';
 
 const COLS = [['hour', '시주', '時'], ['day', '일주', '日'], ['month', '월주', '月'], ['year', '년주', '年']];
 const TONE = { good: ['순풍', 'good'], neutral: ['보통', 'neutral'], caution: ['주의', 'bad'] };
@@ -31,8 +31,8 @@ function chartTable(saju, chart) {
     <tbody>
       ${row('stemGod', '십신')}${row('stem', '천간')}${row('branch', '지지')}${row('branchGod', '십신')}${row('hidden', '지장간')}
     </tbody></table></div>
-    <p class="fine">${chart.timeKnown ? '' : '태어난 시각을 몰라 시주는 비워 두었습니다. 시주가 없으면 말년·자녀운과 일부 판단의 정확도가 떨어집니다. '}
-      일간(나)은 일주의 천간 <b>${saju.dayStem}(${STEMS[saju.dayStem].ko})</b>입니다.
+    <p class="fine">${chart.timeKnown ? '' : '태어난 시각을 몰라 시주는 비워 두었어요. 시주가 없으면 말년·자녀운과 일부 판단의 정확도가 떨어져요. '}
+      일간(나)은 일주의 천간 <b>${saju.dayStem}(${STEMS[saju.dayStem].ko})</b>${'을병정경신'.includes(STEMS[saju.dayStem].ko) ? '이에요' : '예요'}.
       ${COLS.filter(([k]) => saju.cells[k]).map(([k, n]) => `${n}: ${PILLAR_MEANING[k]}`).join(' · ')}</p>`;
 }
 
@@ -47,7 +47,7 @@ function elementBars(saju) {
       <span class="flag">${ex ? '많음' : lk ? (saju.count[e] === 0 ? '없음' : '부족') : ''}</span>
     </div>`;
   }).join('')}</div>
-  <p class="fine">글자 수는 여덟 글자에 드러난 개수, %는 지장간(지지 속 숨은 기운)과 태어난 달의 힘(월령)을 반영한 세력입니다.</p>`;
+  <p class="fine">글자 수는 여덟 글자에 드러난 개수, %는 지장간(지지 속 숨은 기운)과 태어난 달의 힘(월령)을 반영한 세력이에요.</p>`;
 }
 
 function strengthMeter(saju) {
@@ -138,7 +138,7 @@ export function renderSaju(saju, chart, years) {
   <section class="block">
     <h3>일간의 힘 <small>身強·身弱</small></h3>
     ${strengthMeter(saju)}
-    <p><b>${esc(saju.strength.tag)}</b>. ${esc(saju.strength.text)} ${saju.strength.monthSupports ? '태어난 달이 일간을 돕습니다(득령).' : '태어난 달이 일간을 돕지 않습니다(실령).'}</p>
+    <p><b>${esc(saju.strength.tag)}</b>. ${esc(saju.strength.text)} ${saju.strength.monthSupports ? '태어난 달이 일간을 도와요(득령).' : '태어난 달이 일간을 돕지 않아요(실령).'}</p>
     ${caution(saju.strength.caution)}
   </section>
 
@@ -150,7 +150,7 @@ export function renderSaju(saju, chart, years) {
       <div><span class="lbl">기신</span>${elTag(y.giEl)}<span class="sub">피하면 좋은 기운</span></div>
     </div>
     <p>${esc(y.reason)}</p>
-    <p class="fine">억부법(강하면 덜고 약하면 돕는 방식)으로 고른 간이 용신입니다. 계절의 온도(조후)까지 따지면 달라질 수 있습니다.</p>
+    <p class="fine">억부법(강하면 덜고 약하면 돕는 방식)으로 고른 간이 용신이에요. 계절의 온도(조후)까지 따지면 달라질 수 있어요.</p>
   </section>
 
   <section class="block">

@@ -1,24 +1,24 @@
 // app.js — 화면 흐름. 질문 하나씩 → 분석 연출 → 결과 카드.
-import { computeMetrics } from './metrics.js?v=18';
-import { interpret } from './rules.js?v=18';
-import { detectLandmarks } from './detector.js?v=18';
-import { PLACES, computePillars, yearPillar } from './saju/calendar.js?v=18';
-import { analyzeSaju, analyzeYear } from './saju/analyze.js?v=18';
-import { combine } from './combined.js?v=18';
-import { drawFace, renderFace } from './view-face.js?v=18';
-import { renderSaju } from './view-saju.js?v=18';
-import { buildCards } from './deck.js?v=18';
-import { runLoading } from './loading.js?v=18';
-import { makeShareImage, shareOrSave } from './share.js?v=18';
-import { TOPICS, SIJIN, hourLabel } from './copy.js?v=18';
-import { TYPES, QUIZ } from './mbti.js?v=18';
-import { esc } from './util.js?v=18';
-import { gunghap } from './gunghap.js?v=18';
-import { buildGhCards } from './gh-deck.js?v=18';
-import { runGhLoading } from './loading.js?v=18';
-import { makeGhShareImage } from './share.js?v=18';
-import { encodeInvite, inviteUrl, readInviteFromLocation } from './invite.js?v=18';
-import { STEMS } from './saju/data.js?v=18';
+import { computeMetrics } from './metrics.js?v=19';
+import { interpret } from './rules.js?v=19';
+import { detectLandmarks } from './detector.js?v=19';
+import { PLACES, computePillars, yearPillar } from './saju/calendar.js?v=19';
+import { analyzeSaju, analyzeYear } from './saju/analyze.js?v=19';
+import { combine } from './combined.js?v=19';
+import { drawFace, renderFace } from './view-face.js?v=19';
+import { renderSaju } from './view-saju.js?v=19';
+import { buildCards } from './deck.js?v=19';
+import { runLoading } from './loading.js?v=19';
+import { makeShareImage, shareOrSave } from './share.js?v=19';
+import { TOPICS, SIJIN, hourLabel } from './copy.js?v=19';
+import { TYPES, QUIZ } from './mbti.js?v=19';
+import { esc } from './util.js?v=19';
+import { gunghap } from './gunghap.js?v=19';
+import { buildGhCards } from './gh-deck.js?v=19';
+import { runGhLoading } from './loading.js?v=19';
+import { makeGhShareImage } from './share.js?v=19';
+import { encodeInvite, inviteUrl, readInviteFromLocation } from './invite.js?v=19';
+import { STEMS } from './saju/data.js?v=19';
 
 const $ = id => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -182,9 +182,12 @@ function validate(step) {
     else if (input.calendar === 'solar') {
       const dt = new Date(Date.UTC(y, m - 1, d));
       if (dt.getUTCMonth() !== m - 1) msg = `${m}월에는 ${d}일이 없어요.`;
+      else if (isFuture(y, m, d)) msg = '아직 오지 않은 날이에요. 태어난 날을 넣어 주세요.';
     } else {
-      try { computePillars(toCalcInput({ ...input, timeMode: 'unknown' })); }
-      catch (e) { msg = e.userMessage ? e.message : '음력 날짜를 확인해 주세요.'; }
+      try {
+        const c = computePillars(toCalcInput({ ...input, timeMode: 'unknown' }));
+        if (c.solarDate && isFuture(c.solarDate.year, c.solarDate.month, c.solarDate.day)) msg = '아직 오지 않은 날이에요. 태어난 날을 넣어 주세요.';
+      } catch (e) { msg = e.userMessage ? e.message : '음력 날짜를 확인해 주세요.'; }
     }
     $('birthErr').textContent = msg;
     return !msg;
@@ -195,6 +198,12 @@ function validate(step) {
     if (input.timeMode === 'sijin' && !input.sijin) { $('timeErr').textContent = '태어난 시간대를 하나 골라 주세요.'; return false; }
   }
   return true;
+}
+
+// 오늘(한국 시간) 이후 날짜인지
+function isFuture(y, m, d) {
+  const kst = new Date(Date.now() + 9 * 3600e3);
+  return Date.UTC(y, m - 1, d) > Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
 }
 
 function toCalcInput(v) {
@@ -321,41 +330,50 @@ async function analyze({ animate = true } = {}) {
   }
   renderResult();
   show('result');
+  mainDeck.refresh();
 }
 
-let cardIndex = 0;
+// 카드 묶음: 점·번호·이전/다음·키보드, 카드 안에 아래로 더 읽을 글이 있으면 표시
+function wireDeck(deck, dots, count, prev, next) {
+  let index = 0;
+  const update = () => {
+    const n = deck.children.length;
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === index));
+    count.textContent = n ? `${index + 1} / ${n}` : '';
+    if (prev) prev.disabled = index === 0;
+    if (next) next.disabled = index >= n - 1;
+  };
+  const markMore = card => card.classList.toggle('more', card.scrollHeight - card.clientHeight - card.scrollTop > 8);
+  const go = i => {
+    const c = deck.children[i]; if (!c) return;
+    deck.scrollTo({ left: c.offsetLeft - 20, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  deck.addEventListener('scroll', e => {
+    if (e.target !== deck) { markMore(e.target); return; }
+    const w = deck.firstElementChild?.getBoundingClientRect().width || 1;
+    const i = Math.round(deck.scrollLeft / (w + 12));
+    if (i !== index) { index = i; update(); }
+  }, { passive: true, capture: true });
+  prev?.addEventListener('click', () => go(index - 1));
+  next?.addEventListener('click', () => go(index + 1));
+  deck.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(index + 1);
+    if (e.key === 'ArrowLeft') go(index - 1);
+  });
+  return {
+    render(htmlList) {
+      deck.innerHTML = htmlList.join('');
+      dots.innerHTML = htmlList.map(() => '<i></i>').join('');
+      deck.scrollLeft = 0; index = 0; update();
+      requestAnimationFrame(() => [...deck.children].forEach(markMore));
+    },
+    refresh() { [...deck.children].forEach(markMore); },
+  };
+}
+const mainDeck = wireDeck($('deck'), $('dots'), $('deckCount'), $('prevCard'), $('nextCard'));
 function renderResult() {
-  const cards = buildCards(result);
-  const deck = $('deck');
-  deck.innerHTML = cards.map(c => c.html).join('');
-  $('dots').innerHTML = cards.map(() => '<i></i>').join('');
-  deck.scrollLeft = 0;
-  cardIndex = 0;
-  updateDots();
+  mainDeck.render(buildCards(result).map(c => c.html));
 }
-function updateDots() {
-  const n = $('deck').children.length;
-  $$('#dots i').forEach((d, i) => d.classList.toggle('on', i === cardIndex));
-  $('deckCount').textContent = `${cardIndex + 1} / ${n}`;
-  $('prevCard').disabled = cardIndex === 0;
-  $('nextCard').disabled = cardIndex === n - 1;
-}
-$('deck').addEventListener('scroll', () => {
-  const d = $('deck');
-  const w = d.firstElementChild?.getBoundingClientRect().width || 1;
-  const i = Math.round(d.scrollLeft / (w + 12));
-  if (i !== cardIndex) { cardIndex = i; updateDots(); }
-}, { passive: true });
-const goCard = i => {
-  const d = $('deck'); const c = d.children[i]; if (!c) return;
-  d.scrollTo({ left: c.offsetLeft - 20, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-};
-$('prevCard').addEventListener('click', () => goCard(cardIndex - 1));
-$('nextCard').addEventListener('click', () => goCard(cardIndex + 1));
-$('deck').addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight') goCard(cardIndex + 1);
-  if (e.key === 'ArrowLeft') goCard(cardIndex - 1);
-});
 document.querySelector('[data-screen="result"] .back').addEventListener('click', e => {
   e.stopImmediatePropagation();
   show('intro', { back: true });
@@ -476,6 +494,7 @@ $('ghGo').addEventListener('click', async () => {
     try { chartB = computePillars({ calendar: gh.calendar, leap: gh.leap, year: y, month: m, day: d, hour: gh.hour === '' ? null : +gh.hour, minute: 0, gender: gh.gender, place: 'seoul', ziMode: 'split' }); }
     catch (e) { msg = e.userMessage ? e.message : '날짜를 확인해 주세요.'; }
   }
+  if (!msg && chartB.solarDate && isFuture(chartB.solarDate.year, chartB.solarDate.month, chartB.solarDate.day)) msg = '아직 오지 않은 날이에요. 태어난 날을 넣어 주세요.';
   if (msg) { $('ghErr').textContent = msg; return; }
   const sajuB = analyzeSaju(chartB);
   const yr = new Date().getFullYear();
@@ -493,23 +512,12 @@ $('ghGo').addEventListener('click', async () => {
   ghResult = { A, B, g };
   show('loading');
   try { await runGhLoading(document.querySelector('[data-screen="loading"]'), ghResult); } catch (e) { console.error(e); }
-  $('ghDeck').innerHTML = buildGhCards(A, B, g, { invited: !!invite }).join('');
-  $('ghDots').innerHTML = [...$('ghDeck').children].map(() => '<i></i>').join('');
-  $('ghDeck').scrollLeft = 0; ghIndex = 0; ghDotsUpdate();
+  ghDeck.render(buildGhCards(A, B, g, { invited: !!invite }));
   show('ghResult');
+  ghDeck.refresh();
 });
 
-let ghIndex = 0;
-function ghDotsUpdate() {
-  const n = $('ghDeck').children.length;
-  $$('#ghDots i').forEach((d, i) => d.classList.toggle('on', i === ghIndex));
-  $('ghCount').textContent = `${ghIndex + 1} / ${n}`;
-}
-$('ghDeck').addEventListener('scroll', () => {
-  const d = $('ghDeck'); const w = d.firstElementChild?.getBoundingClientRect().width || 1;
-  const i = Math.round(d.scrollLeft / (w + 12));
-  if (i !== ghIndex) { ghIndex = i; ghDotsUpdate(); }
-}, { passive: true });
+const ghDeck = wireDeck($('ghDeck'), $('ghDots'), $('ghCount'), $('ghPrevCard'), $('ghNextCard'));
 $('ghShare').addEventListener('click', async () => {
   const btn = $('ghShare'); btn.disabled = true; btn.textContent = '만드는 중…';
   try {

@@ -1,11 +1,32 @@
 // 사주 구성 → 개인별 풀이. 생일 해시·난수·요일로 문구를 바꾸지 않습니다.
 // 계산과 문구를 분리하고 선택 근거를 함께 반환합니다. DOM 접근 없음.
-import { GROUP_ORDER, EL, TEN_GODS, STEMS, CLASH, BRANCH_COMBINE, STEM_COMBINE, isPair } from './data.js?v=18';
-import { ILJU } from '../content/ilju.js?v=18';
-import { GOD_SCENES, MONTH_SCENES, SEASON_RESPONSE, HOUR_SCENES, PAIR_SCENES, CAPACITY } from '../content/reading-texts.js?v=18';
+import { GROUP_ORDER, EL, TEN_GODS, STEMS, CLASH, BRANCH_COMBINE, STEM_COMBINE, isPair } from './data.js?v=19';
+import { ILJU } from '../content/ilju.js?v=19';
+import { GOD_SCENES, MONTH_SCENES, SEASON_RESPONSE, HOUR_SCENES, PAIR_SCENES, CAPACITY } from '../content/reading-texts.js?v=19';
 
 const POSITION = { year: '태어난 해', month: '사회생활 자리', day: '가까운 관계 자리', hour: '장기 계획 자리' };
-const AREAS = { year: '오래 익숙했던 관계와 생활 기반', month: '일하는 방식과 사회적 역할', day: '가까운 관계와 생활의 약속', hour: '장기 목표와 앞으로의 계획' };
+// 해의 지지가 원국 자리에 닿을 때 쓰는 문장. 자리마다 장면을 다르게 써서 같은 말이 반복되지 않게 합니다.
+const YEAR_HITS = {
+  clash: {
+    year: '오래 익숙했던 생활 기반이나 집안일에서 바꿔야 할 부분이 드러나기 쉬워요.',
+    month: '일하는 방식이나 맡은 역할을 바꾸자는 이야기가 나오기 쉬워요.',
+    day: '가까운 사람과 생활 리듬이 어긋나기 쉬우니 서로의 일정부터 맞춰 보세요.',
+    hour: '장기 계획을 고쳐 쓸 일이 생기기 쉬워요. 버릴 목표와 남길 목표를 나눠 보세요.',
+  },
+  combine: {
+    year: '오래 알던 사람이나 가족과 힘을 합칠 일이 생겨요. 맡을 몫을 미리 나눠 두면 좋아요.',
+    month: '일에서 손잡을 사람이 나타나기 쉬워요. 함께하기 전에 역할과 범위를 정해 두세요.',
+    day: '가까운 관계가 한층 단단해지기 쉬워요. 같이 말한 계획을 실제 날짜로 옮겨 보세요.',
+    hour: '앞으로의 계획을 함께 그릴 사람이 생기기 쉬워요. 바라는 목표를 말로 꺼내 보세요.',
+  },
+  repeat: {
+    year: '익숙한 생활 방식이 한 번 더 되풀이돼요. 그대로 둘지 바꿀지 점검해 보세요.',
+    month: '일하는 방식에서 예전 패턴이 되풀이되기 쉬워요. 효과가 있었던 것만 남겨 보세요.',
+    day: '가까운 관계에서 예전과 비슷한 장면이 반복될 수 있어요. 같은 다툼이라면 대응을 바꿔 보세요.',
+    hour: '미뤄 둔 계획이 다시 떠올라요. 지금도 원하는 목표인지 확인해 보세요.',
+  },
+};
+const AREAS = { year: '오래 익숙했던 관계와 생활 기반', month: '일하는 방식과 사회적 역할', day: '가까운 관계와 생활 리듬', hour: '장기 목표와 앞으로의 계획' };
 const pairKey = (a, b) => [a, b].sort((x, y) => GROUP_ORDER.indexOf(x) - GROUP_ORDER.indexOf(y)).join('-');
 const group = god => TEN_GODS[god].group;
 const pillarKo = cell => `${cell.stem.ko}${cell.branch.ko}`;
@@ -195,9 +216,9 @@ export function questionReading(reading, topic) {
 export function yearReading(saju, year, reading = buildReading(saju)) {
   const god = GOD_SCENES[year.god];
   const hits = Object.entries(saju.cells).flatMap(([key, cell]) => {
-    if (isPair(CLASH, year.branch, cell.branch.char)) return [{ key, type: 'clash', text: `${AREAS[key]}의 방식을 재조정하는 쪽에 주목해요.`, evidence: `${year.branch} ↔ ${cell.branch.char}(${POSITION[key]}) 충` }];
-    if (isPair(BRANCH_COMBINE, year.branch, cell.branch.char)) return [{ key, type: 'combine', text: `${AREAS[key]}에서 협력과 약속의 범위를 살펴보세요.`, evidence: `${year.branch} ↔ ${cell.branch.char}(${POSITION[key]}) 합` }];
-    if (year.branch === cell.branch.char) return [{ key, type: 'repeat', text: `${AREAS[key]}에서 익숙한 방식을 반복하는지 점검해 보세요.`, evidence: `${year.branch}(${POSITION[key]}) 반복` }];
+    if (isPair(CLASH, year.branch, cell.branch.char)) return [{ key, type: 'clash', text: YEAR_HITS.clash[key], evidence: `${year.branch} ↔ ${cell.branch.char}(${POSITION[key]}) 충` }];
+    if (isPair(BRANCH_COMBINE, year.branch, cell.branch.char)) return [{ key, type: 'combine', text: YEAR_HITS.combine[key], evidence: `${year.branch} ↔ ${cell.branch.char}(${POSITION[key]}) 합` }];
+    if (year.branch === cell.branch.char) return [{ key, type: 'repeat', text: YEAR_HITS.repeat[key], evidence: `${year.branch}(${POSITION[key]}) 반복` }];
     return [];
   }).sort((a, b) => ['month', 'day', 'hour', 'year'].indexOf(a.key) - ['month', 'day', 'hour', 'year'].indexOf(b.key));
   const current = saju.daYun.find(d => year.year >= d.startYear && year.year <= d.endYear);

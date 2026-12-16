@@ -3,10 +3,10 @@ import {
   ELEMENTS, EL, STEMS, BRANCHES, GENERATES, CONTROLS, generatedBy, controlledBy,
   tenGod, groupOfElement, elementOfGroup, GROUPS, GROUP_ORDER, TEN_GODS,
   CLASH, BRANCH_COMBINE, STEM_COMBINE, isPair, triadOf, PEACH, HORSE, CANOPY, NOBLE, BLADE, KUIGANG,
-} from './data.js?v=18';
+} from './data.js?v=19';
 import {
   DAY_MASTER, STRENGTH, GROUP_TEXT, CAREER, ELEMENT_EXCESS, ELEMENT_LACK, SHINSAL, CLASH_TEXT, LUCK_THEME,
-} from './texts.js?v=18';
+} from './texts.js?v=19';
 
 // 일간 강약 판정 경계 (무작위 생일 2만 개 분포의 약 1/3 지점들로 맞춤 — tools/calibrate-saju.mjs)
 export const STRENGTH_CUTS = { weak: 0.33, strong: 0.47 };
@@ -77,17 +77,17 @@ export function analyzeSaju(chart, today = new Date()) {
   let yong, yongReason;
   const g = id => groups.find(x => x.id === id);
   if (strengthKey === 'strong') {
-    if (g('inseong').share > g('bigeop').share) { yong = 'jaeseong'; yongReason = '인성이 많아 재성으로 눌러 주어야 균형이 맞습니다.'; }
-    else if (g('siksang').share >= 0.25) { yong = 'jaeseong'; yongReason = '비겁과 식상이 함께 강해, 넘치는 힘을 재성으로 이어 흘려보내야 균형이 맞습니다.'; }
-    else if (g('gwanseong').share < 0.2) { yong = 'gwanseong'; yongReason = '비겁이 강해 관성으로 다스려 주어야 균형이 맞습니다.'; }
-    else { yong = 'siksang'; yongReason = '넘치는 힘을 식상으로 흘려보내야 균형이 맞습니다.'; }
+    if (g('inseong').share > g('bigeop').share) { yong = 'jaeseong'; yongReason = '인성이 많아 재성으로 눌러 주어야 균형이 맞아요.'; }
+    else if (g('siksang').share >= 0.25) { yong = 'jaeseong'; yongReason = '비겁과 식상이 함께 강해, 넘치는 힘을 재성으로 이어 흘려보내야 균형이 맞아요.'; }
+    else if (g('gwanseong').share < 0.2) { yong = 'gwanseong'; yongReason = '비겁이 강해 관성으로 다스려 주어야 균형이 맞아요.'; }
+    else { yong = 'siksang'; yongReason = '넘치는 힘을 식상으로 흘려보내야 균형이 맞아요.'; }
   } else if (strengthKey === 'weak') {
     const drain = ['siksang', 'jaeseong', 'gwanseong'].map(id => g(id)).sort((a, b) => b.share - a.share)[0];
-    if (drain.id === 'jaeseong' || g('jaeseong').share >= 0.25) { yong = 'bigeop'; yongReason = '재성이 많아 비겁으로 힘을 보태야 재물을 감당할 수 있습니다.'; }
-    else { yong = 'inseong'; yongReason = drain.id === 'gwanseong' ? '관성의 압박을 인성으로 받아 내 힘으로 바꿔야 합니다.' : '식상으로 빠지는 힘을 인성으로 채워야 합니다.'; }
+    if (drain.id === 'jaeseong' || g('jaeseong').share >= 0.25) { yong = 'bigeop'; yongReason = '재성이 많아 비겁으로 힘을 보태야 재물을 감당할 수 있어요.'; }
+    else { yong = 'inseong'; yongReason = drain.id === 'gwanseong' ? '관성의 압박을 인성으로 받아 내 힘으로 바꿔야 해요.' : '식상으로 빠지는 힘을 인성으로 채워야 해요.'; }
   } else {
     yong = groupOfElement(dm.el, ELEMENTS.reduce((a, e) => (power[e] < power[a] ? e : a), ELEMENTS[0]));
-    yongReason = '균형이 잡혀 있어, 가장 약한 기운을 채워 주는 쪽으로 봅니다.';
+    yongReason = '균형이 잡혀 있어, 가장 약한 기운을 채워 주는 쪽으로 봐요.';
   }
   const yongEl = elementOfGroup(dm.el, yong);
   const yongsin = {
@@ -124,8 +124,8 @@ export function analyzeSaju(chart, today = new Date()) {
     const a = pillars[kinds[i]], b = pillars[kinds[j]];
     const key = ['year', 'month', 'day', 'hour'].filter(k => k === a.kind || k === b.kind).join('-');
     if (isPair(CLASH, a.branch, b.branch)) relations.push({ type: 'clash', label: `${BRANCHES[a.branch].ko}${BRANCHES[b.branch].ko} 충`, text: CLASH_TEXT[key] });
-    if (isPair(BRANCH_COMBINE, a.branch, b.branch)) relations.push({ type: 'combine', label: `${BRANCHES[a.branch].ko}${BRANCHES[b.branch].ko} 합`, text: '서로 끌어당기는 합이 있어 해당 시기의 인연이 끈끈하고 도움이 오갑니다. 다만 합이 많으면 맺고 끊기가 어렵습니다.' });
-    if (isPair(STEM_COMBINE, a.stem, b.stem)) relations.push({ type: 'combine', label: `${STEMS[a.stem].ko}${STEMS[b.stem].ko} 합`, text: '천간끼리 합이 있어 사람과 잘 어울리고 타협에 능합니다. 대신 우유부단해 보일 수 있습니다.' });
+    if (isPair(BRANCH_COMBINE, a.branch, b.branch)) relations.push({ type: 'combine', label: `${BRANCHES[a.branch].ko}${BRANCHES[b.branch].ko} 합`, text: '서로 끌어당기는 합이 있어 해당 시기의 인연이 끈끈하고 도움이 오가요. 다만 합이 많으면 맺고 끊기가 어려워요.' });
+    if (isPair(STEM_COMBINE, a.stem, b.stem)) relations.push({ type: 'combine', label: `${STEMS[a.stem].ko}${STEMS[b.stem].ko} 합`, text: '천간끼리 합이 있어 사람과 잘 어울리고 타협에 능해요. 대신 우유부단해 보일 수 있어요.' });
   }
 
   // ---- 대운: 현재 대운과 각 대운의 흐름 ----

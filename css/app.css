@@ -183,6 +183,9 @@ details.zi .opts { margin-top: 10px; }
 .card { flex: 0 0 100%; scroll-snap-align: center; background: var(--paper-2); border: 1.5px solid var(--seal); padding: 28px 22px 24px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100dvh - 170px); overflow-y: auto; position: relative; }
 .card::before { content: ""; position: absolute; inset: 5px; border: 1px solid var(--seal); pointer-events: none; opacity: .55; }
 .card > * { position: relative; }
+/* 카드 안에 아래로 더 읽을 글이 있을 때: 아래쪽을 흐리게 하고 '아래로 더 있어요' 표시 */
+.card::after { content: "아래로 더 있어요 ↓"; position: sticky; bottom: -24px; flex: none; height: 62px; box-sizing: border-box; margin: -52px -22px -24px; padding: 34px 0 10px; line-height: 18px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--seal); background: linear-gradient(to bottom, transparent, var(--paper-2) 60%); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s; }
+.card.more::after { opacity: 1; visibility: visible; }
 .card .tone { align-self: flex-start; }
 .card .kicker { font-size: 13px; font-weight: 700; color: var(--seal); letter-spacing: .02em; }
 .card h2 { margin: 0; font: 400 28px/1.3 var(--display); letter-spacing: -0.02em; }

@@ -1,16 +1,16 @@
 // deck.js — 결과 카드 묶음. 고른 질문을 맨 앞(표지 다음)에 둡니다.
-import { STEMS, BRANCHES, EL, ELEMENTS } from './saju/data.js?v=18';
-import { NICK, STRENGTH_FRIENDLY, TOPICS } from './copy.js?v=18';
-import { esc } from './util.js?v=18';
-import { topicCards } from './topic.js?v=18';
-import { ILJU } from './content/ilju.js?v=18';
-import { gyeokOf, unseongOf } from './content/gyeok.js?v=18';
-import { findCelebs } from './celeb-match.js?v=18';
-import { predictMbti, compareMbti, goodMatches, MBTI_ADJ, MBTI_LINE, DAY_NOUN, LETTER_KO } from './mbti.js?v=18';
-import { buildReading, mbtiReading } from './saju/reading.js?v=18';
-import { readingBody } from './view-reading.js?v=18';
-import { buildLifeFlow } from './saju/life-flow.js?v=18';
-import { lifeFlowBody } from './view-flow.js?v=18';
+import { STEMS, BRANCHES, EL, ELEMENTS } from './saju/data.js?v=19';
+import { NICK, STRENGTH_FRIENDLY, TOPICS } from './copy.js?v=19';
+import { esc } from './util.js?v=19';
+import { topicCards } from './topic.js?v=19';
+import { ILJU } from './content/ilju.js?v=19';
+import { gyeokOf, unseongOf } from './content/gyeok.js?v=19';
+import { findCelebs } from './celeb-match.js?v=19';
+import { predictMbti, compareMbti, goodMatches, MBTI_ADJ, MBTI_LINE, DAY_NOUN, LETTER_KO } from './mbti.js?v=19';
+import { buildReading, mbtiReading } from './saju/reading.js?v=19';
+import { readingBody } from './view-reading.js?v=19';
+import { buildLifeFlow } from './saju/life-flow.js?v=19';
+import { lifeFlowBody } from './view-flow.js?v=19';
 
 const but = t => t ? `<p class="but"><span>다만</span>${esc(t)}</p>` : '';
 const TONE = { good: '순풍', neutral: '보통', caution: '조심' };

@@ -1,7 +1,7 @@
 // view-total.js — 종합 풀이 화면
-import { EL } from './saju/data.js?v=18';
-import { esc } from './util.js?v=18';
-import { caution } from './view-face.js?v=18';
+import { EL } from './saju/data.js?v=19';
+import { esc } from './util.js?v=19';
+import { caution } from './view-face.js?v=19';
 
 const TONE = { good: ['순풍', 'good'], neutral: ['보통', 'neutral'], caution: ['주의', 'bad'] };
 

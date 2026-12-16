@@ -1,9 +1,9 @@
 // node tools/check-life-flow.mjs — 현재 시점, 실제 만나이, 가까운 전환만 표시하는지 검증합니다.
 import assert from 'node:assert/strict';
-import { computePillars } from '../js/saju/calendar.js?v=18';
-import { analyzeSaju } from '../js/saju/analyze.js?v=18';
-import { buildLifeFlow, fullAge, koreaDate } from '../js/saju/life-flow.js?v=18';
-import { lifeFlowBody, nearFlowChart } from '../js/view-flow.js?v=18';
+import { computePillars } from '../js/saju/calendar.js?v=19';
+import { analyzeSaju } from '../js/saju/analyze.js?v=19';
+import { buildLifeFlow, fullAge, koreaDate } from '../js/saju/life-flow.js?v=19';
+import { lifeFlowBody, nearFlowChart } from '../js/view-flow.js?v=19';
 
 const TODAY = new Date('2026-11-04T12:00:00+09:00');
 const sample = (input = {}, today = TODAY) => {
