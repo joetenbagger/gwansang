@@ -139,7 +139,7 @@ tools/                점검·보정 도구(아래 7절)
 3. `git push origin main` 그리고 `git push origin main:gh-pages` → GitHub Pages가 `gh-pages` 브랜치를 1~2분 뒤 배포
 4. 실제 사이트에서 휴대폰 폭으로 처음부터 끝까지 확인
 
-현재 버전 번호: **v=19**
+현재 버전 번호: **v=20**
 
 로컬 실행: 폴더에서 `python3 -m http.server 8000` → http://localhost:8000 (ES 모듈이라 파일 더블클릭으로는 안 열림)
 

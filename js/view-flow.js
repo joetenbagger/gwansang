@@ -1,4 +1,4 @@
-import { esc } from './util.js?v=19';
+import { esc } from './util.js?v=20';
 
 export function nearFlowChart(flow) {
   if (!flow.points.some(p => p.period)) return '';

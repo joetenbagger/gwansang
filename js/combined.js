@@ -1,7 +1,7 @@
 // 사주와 관상을 엮는 종합 풀이. 위치별 상세 읽기는 reading.js에서 만듭니다.
-import { EL } from './saju/data.js?v=19';
-import { buildReading, questionReading, yearReading } from './saju/reading.js?v=19';
-import { ILJU } from './content/ilju.js?v=19';
+import { EL } from './saju/data.js?v=20';
+import { buildReading, questionReading, yearReading } from './saju/reading.js?v=20';
+import { ILJU } from './content/ilju.js?v=20';
 
 function faceSajuMatch(faceResult, saju) {
   const face = faceResult.face;

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/app.css?v=19">
+<link rel="stylesheet" href="css/app.css?v=20">
 </head>
 <body>
 <div class="app" id="app">
@@ -147,7 +147,7 @@
     <p class="sub">사주가 말하는 MBTI와 실제 MBTI를 비교해 드려요.</p>
     <div class="body">
       <div class="mbtigrid" id="mbtiGrid"></div>
-      <button class="link quizlink" id="openQuiz" type="button">잘 모르겠으면 4문제로 알아보기</button>
+      <button class="link quizlink" id="openQuiz" type="button">잘 모르겠으면 12문제로 알아보기</button>
       <div class="quiz" id="quiz" hidden></div>
     </div>
     <div class="foot"><button class="cta" data-next type="button" disabled>다음</button></div>
@@ -169,6 +169,7 @@
         <div class="camempty" id="camEmpty"><div><b>相</b>사진을 올리거나 바로 찍어 주세요</div></div>
       </div>
       <label class="consent"><input type="checkbox" id="consent"><span><b>사진 분석에 동의해요.</b> 사진은 이 기기 안에서만 읽고 어디에도 보내거나 저장하지 않아요.</span></label>
+      <p class="fine nophoto" id="noConsentNote">동의하지 않아도 괜찮아요. 아래 버튼을 누르면 사진 없이 사주와 MBTI 매칭을 바로 볼 수 있어요.</p>
       <div class="row2" id="photoBtns">
         <button class="ghost" id="pick" type="button" disabled>앨범에서 고르기</button>
         <button class="ghost" id="shoot" type="button" disabled>지금 찍기</button>
@@ -182,7 +183,10 @@
       <input type="file" id="photoFile" accept="image/*" hidden>
       <input type="file" id="cameraFile" accept="image/*" capture="user" hidden>
     </div>
-    <div class="foot"><button class="cta red" id="goAnalyze" type="button" hidden>이 얼굴로 풀이 보기</button></div>
+    <div class="foot">
+      <button class="cta red" id="goAnalyze" type="button" hidden>이 얼굴로 풀이 보기</button>
+      <button class="ghost" id="noPhoto" type="button">사진 없이 사주·MBTI 매칭 보기</button>
+    </div>
   </section>
 
   <!-- 초대받은 사람 -->
@@ -316,6 +320,6 @@
   </section>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
-<script type="module" src="js/app.js?v=19"></script>
+<script type="module" src="js/app.js?v=20"></script>
 </body>
 </html>

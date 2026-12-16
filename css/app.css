@@ -113,10 +113,29 @@ select.input { font-size: 19px; padding-right: 26px; background-image: url("data
 .quiz { display: grid; gap: 14px; padding: 14px; border: 1.5px dashed var(--ink-3); background: var(--paper-2); }
 .quiz .qq { display: grid; gap: 6px; }
 .quiz .qq p { margin: 0; font-weight: 700; font-size: 15px; }
-.quiz .qq div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.quiz .qq button { border: 1.5px solid var(--ink); background: transparent; border-radius: 3px; padding: 9px 8px; font-size: 14px; cursor: pointer; text-align: left; line-height: 1.35; }
-.quiz .qq button[aria-pressed="true"] { background: var(--ink); color: var(--paper-2); }
-.quiz .res { margin: 0; font-size: 14px; color: var(--ink-2); }
+.quiz .qhelp { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+.quiz .qq { padding-top: 12px; border-top: 1px dashed var(--rule); scroll-margin: 80px; }
+.quiz .ends { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.quiz .ends span:last-child { text-align: right; }
+.quiz .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: end; height: 54px; }
+.quiz .scale button { height: 100%; border: 0; background: none; padding: 0; cursor: pointer; display: flex; align-items: flex-end; }
+.quiz .scale button i { display: block; width: 100%; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; transition: background .15s; }
+.quiz .scale .h2 i { height: 100%; } .quiz .scale .h1 i { height: 66%; } .quiz .scale .h0 i { height: 36%; border-style: dashed; }
+.quiz .scale button:hover i { background: var(--paper-3); }
+.quiz .scale button[aria-checked="true"] i { background: var(--ink); border-style: solid; }
+.quiz .scale button:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.quiz .res { margin: 0; font-size: 14px; color: var(--ink-2); display: grid; gap: 8px; scroll-margin: 80px; }
+.quiz .res p { margin: 0; }
+.quiz .qbar { display: grid; grid-template-columns: 54px 1fr 54px; gap: 8px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.quiz .qbar span:last-child { text-align: right; }
+.quiz .qbar .on { color: var(--ink); font-weight: 700; }
+.quiz .qbar .track { height: 8px; background: var(--paper-3); position: relative; }
+.quiz .qbar .track b { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+.nophoto { margin: 0; }
+#goAnalyze:not([hidden]) ~ #noPhoto { display: none; }
+[data-screen="photo"] .camwrap { width: min(100%, 36dvh); align-self: center; }
+[data-screen="photo"] .foot { background: linear-gradient(to bottom, transparent, var(--paper) 14px); margin-inline: -20px; padding-inline: 20px; }
+#noPhoto { background: var(--paper); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { border: 1.5px solid var(--ink); background: var(--paper-2); border-radius: 999px; padding: 9px 15px; font-size: 15px; font-weight: 600; cursor: pointer; }
 .chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper-2); }

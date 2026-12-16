@@ -1,24 +1,24 @@
 // app.js — 화면 흐름. 질문 하나씩 → 분석 연출 → 결과 카드.
-import { computeMetrics } from './metrics.js?v=19';
-import { interpret } from './rules.js?v=19';
-import { detectLandmarks } from './detector.js?v=19';
-import { PLACES, computePillars, yearPillar } from './saju/calendar.js?v=19';
-import { analyzeSaju, analyzeYear } from './saju/analyze.js?v=19';
-import { combine } from './combined.js?v=19';
-import { drawFace, renderFace } from './view-face.js?v=19';
-import { renderSaju } from './view-saju.js?v=19';
-import { buildCards } from './deck.js?v=19';
-import { runLoading } from './loading.js?v=19';
-import { makeShareImage, shareOrSave } from './share.js?v=19';
-import { TOPICS, SIJIN, hourLabel } from './copy.js?v=19';
-import { TYPES, QUIZ } from './mbti.js?v=19';
-import { esc } from './util.js?v=19';
-import { gunghap } from './gunghap.js?v=19';
-import { buildGhCards } from './gh-deck.js?v=19';
-import { runGhLoading } from './loading.js?v=19';
-import { makeGhShareImage } from './share.js?v=19';
-import { encodeInvite, inviteUrl, readInviteFromLocation } from './invite.js?v=19';
-import { STEMS } from './saju/data.js?v=19';
+import { computeMetrics } from './metrics.js?v=20';
+import { interpret } from './rules.js?v=20';
+import { detectLandmarks } from './detector.js?v=20';
+import { PLACES, computePillars, yearPillar } from './saju/calendar.js?v=20';
+import { analyzeSaju, analyzeYear } from './saju/analyze.js?v=20';
+import { combine } from './combined.js?v=20';
+import { drawFace, renderFace } from './view-face.js?v=20';
+import { renderSaju } from './view-saju.js?v=20';
+import { buildCards } from './deck.js?v=20';
+import { runLoading } from './loading.js?v=20';
+import { makeShareImage, shareOrSave } from './share.js?v=20';
+import { TOPICS, SIJIN, hourLabel } from './copy.js?v=20';
+import { TYPES, QUIZ, QUIZ_SCALE, QUIZ_SCALE_LABEL, scoreQuiz } from './mbti.js?v=20';
+import { esc } from './util.js?v=20';
+import { gunghap } from './gunghap.js?v=20';
+import { buildGhCards } from './gh-deck.js?v=20';
+import { runGhLoading } from './loading.js?v=20';
+import { makeGhShareImage } from './share.js?v=20';
+import { encodeInvite, inviteUrl, readInviteFromLocation } from './invite.js?v=20';
+import { STEMS } from './saju/data.js?v=20';
 
 const $ = id => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -27,7 +27,7 @@ const FLOW = ['intro', 'topic', 'name', 'gender', 'birth', 'time', 'place', 'mbt
 
 const input = {
   topic: null, name: '', gender: null, calendar: 'solar', leap: false, year: '', month: '', day: '',
-  timeMode: 'exact', time: '', sijin: null, place: 'seoul', ziMode: 'split', mbti: null, mbtiFromQuiz: false,
+  timeMode: 'exact', time: '', sijin: null, place: 'seoul', ziMode: 'split', mbti: null, mbtiFromQuiz: false, mbtiAxes: null,
 };
 let face = null;      // 분석한 얼굴
 let result = null;    // 마지막 풀이
@@ -155,20 +155,35 @@ function syncMbti() {
   $$('#mbtiGrid button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === input.mbti)));
   document.querySelector('[data-screen="mbti"] [data-next]').disabled = !input.mbti;
 }
-$$('#mbtiGrid button').forEach(b => b.addEventListener('click', () => { input.mbti = b.dataset.v; input.mbtiFromQuiz = false; syncMbti(); }));
-$('skipMbti').addEventListener('click', () => { input.mbti = null; syncMbti(); save(); next(); });
-const quizAns = [null, null, null, null];
-$('quiz').innerHTML = QUIZ.map((q, i) => `<div class="qq"><p>${i + 1}. ${q.q}</p><div>
-  <button type="button" data-i="${i}" data-l="${q.a[1]}" aria-pressed="false">${q.a[0]}</button>
-  <button type="button" data-i="${i}" data-l="${q.b[1]}" aria-pressed="false">${q.b[0]}</button></div></div>`).join('') + '<p class="res" id="quizRes">네 문제에 다 답하면 유형이 나와요.</p>';
-$('openQuiz').addEventListener('click', () => { $('quiz').hidden = !$('quiz').hidden; });
-$$('#quiz .qq button').forEach(b => b.addEventListener('click', () => {
-  const i = +b.dataset.i; quizAns[i] = b.dataset.l;
-  $$(`#quiz button[data-i="${i}"]`).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  if (quizAns.every(Boolean)) {
-    input.mbti = quizAns.join(''); input.mbtiFromQuiz = true; syncMbti();
-    $('quizRes').innerHTML = `간이 결과는 <b>${input.mbti}</b>예요. 정식 검사와 다를 수 있어요.`;
-  }
+$$('#mbtiGrid button').forEach(b => b.addEventListener('click', () => { input.mbti = b.dataset.v; input.mbtiFromQuiz = false; input.mbtiAxes = null; syncMbti(); }));
+$('skipMbti').addEventListener('click', () => { input.mbti = null; input.mbtiFromQuiz = false; input.mbtiAxes = null; syncMbti(); save(); next(); });
+const quizAns = QUIZ.map(() => null);
+$('quiz').innerHTML = `<p class="qhelp">두 문장 사이에서 내 쪽에 가까운 막대를 골라 주세요. 막대가 높을수록 그쪽이 확실하다는 뜻이에요.</p>` +
+  QUIZ.map((q, i) => `<div class="qq" data-q="${i}"><p>${i + 1}. ${q.q}</p>
+  <div class="ends"><span>${q.a[0]}</span><span>${q.b[0]}</span></div>
+  <div class="scale" role="radiogroup" aria-label="${esc(q.q)}">${QUIZ_SCALE.map((v, k) => `<button type="button" role="radio" aria-checked="false" data-i="${i}" data-v="${v}" class="h${Math.abs(v)}" aria-label="${esc(k < 2 ? `${QUIZ_SCALE_LABEL[k]}: ${q.a[0]}` : k > 2 ? `${QUIZ_SCALE_LABEL[k]}: ${q.b[0]}` : QUIZ_SCALE_LABEL[k])}"><i></i></button>`).join('')}</div>
+  </div>`).join('') + `<div class="res" id="quizRes" aria-live="polite">${QUIZ.length}문제에 다 답하면 유형이 나와요.</div>`;
+$('openQuiz').addEventListener('click', () => {
+  $('quiz').hidden = !$('quiz').hidden;
+  if (!$('quiz').hidden) $('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+function renderQuizResult() {
+  const done = quizAns.filter(v => v != null).length;
+  const r = scoreQuiz(quizAns);
+  if (!r) { $('quizRes').innerHTML = `${done} / ${QUIZ.length} 답했어요. 다 답하면 유형이 나와요.`; return; }
+  input.mbti = r.type; input.mbtiFromQuiz = true; input.mbtiAxes = r.axes.map(x => ({ letter: x.letter, pct: x.pct })); syncMbti();
+  $('quizRes').innerHTML = `<p>간이 결과는 <b>${r.type}</b>예요.</p>` + r.axes.map(x => {
+    const left = x.letter === x.a ? x.pct : 100 - x.pct;
+    return `<div class="qbar"><span class="${x.letter === x.a ? 'on' : ''}">${x.a} ${left}%</span><span class="track"><b style="width:${left}%"></b></span><span class="${x.letter === x.b ? 'on' : ''}">${100 - left}% ${x.b}</span></div>`;
+  }).join('') + `<p class="fine">${r.axes.some(x => x.pct <= 58) ? '50% 가까운 축은 두 성향이 비슷하게 섞여 있다는 뜻이에요. ' : ''}정식 검사와 다를 수 있어요.</p>`;
+}
+$$('#quiz .scale button').forEach(b => b.addEventListener('click', () => {
+  const i = +b.dataset.i; quizAns[i] = +b.dataset.v;
+  $$(`#quiz .scale button[data-i="${i}"]`).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+  renderQuizResult();
+  const nextQ = document.querySelector(`#quiz .qq[data-q="${i + 1}"]`);
+  if (nextQ && quizAns[i + 1] == null) setTimeout(() => nextQ.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+  else if (scoreQuiz(quizAns)) setTimeout(() => $('quizRes').scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
 }));
 
 function validate(step) {
@@ -221,7 +236,7 @@ function loadSaved() {
 // ---------- 사진 ----------
 const consent = $('consent'), pick = $('pick'), shoot = $('shoot');
 const camVideo = $('camVideo'), preview = $('photoPreview');
-consent.addEventListener('change', () => { pick.disabled = shoot.disabled = !consent.checked; });
+consent.addEventListener('change', () => { pick.disabled = shoot.disabled = !consent.checked; $('noConsentNote').hidden = consent.checked; });
 pick.addEventListener('click', () => $('photoFile').click());
 $('photoFile').addEventListener('change', e => { if (e.target.files[0]) useFile(e.target.files[0]); e.target.value = ''; });
 $('cameraFile').addEventListener('change', e => { if (e.target.files[0]) useFile(e.target.files[0]); e.target.value = ''; });
@@ -229,6 +244,7 @@ shoot.addEventListener('click', startCamera);
 $('snap').addEventListener('click', snap);
 $('camCancel').addEventListener('click', stopCamera);
 $('skipPhoto').addEventListener('click', () => { face = null; analyze(); });
+$('noPhoto').addEventListener('click', () => { face = null; analyze(); });
 $('goAnalyze').addEventListener('click', () => analyze());
 $('retake').addEventListener('click', () => {
   face = null; preview.hidden = true; $('goAnalyze').hidden = true; $('retake').hidden = true; $('photoBtns').hidden = false;
@@ -609,7 +625,7 @@ $('ghDeck').addEventListener('click', e => {
   Object.assign(input, {
     name: gh.name, gender: gh.gender, calendar: gh.calendar, leap: gh.leap, year: gh.year, month: gh.month, day: gh.day,
     timeMode: gh.hour === '' ? 'unknown' : 'exact', time: gh.hour === '' ? '' : `${String(gh.hour).padStart(2, '0')}:00`,
-    mbti: gh.mbti || null, topic: null,
+    mbti: gh.mbti || null, mbtiFromQuiz: false, mbtiAxes: null, topic: null,
   });
   restoreForm();
   $$('[data-screen="topic"] [data-next]').forEach(b => { b.disabled = true; });

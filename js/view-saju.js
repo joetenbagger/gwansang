@@ -1,14 +1,14 @@
 // view-saju.js — 사주 풀이 화면
-import { EL, ELEMENTS, STEMS, BRANCHES, PILLAR_MEANING, GROUPS } from './saju/data.js?v=19';
-import { STRENGTH_CUTS } from './saju/analyze.js?v=19';
-import { esc, pct } from './util.js?v=19';
-import { caution } from './view-face.js?v=19';
-import { ILJU } from './content/ilju.js?v=19';
-import { gyeokOf, unseongOf } from './content/gyeok.js?v=19';
-import { buildReading } from './saju/reading.js?v=19';
-import { readingBody } from './view-reading.js?v=19';
-import { buildLifeFlow } from './saju/life-flow.js?v=19';
-import { lifeFlowBody } from './view-flow.js?v=19';
+import { EL, ELEMENTS, STEMS, BRANCHES, PILLAR_MEANING, GROUPS } from './saju/data.js?v=20';
+import { STRENGTH_CUTS } from './saju/analyze.js?v=20';
+import { esc, pct } from './util.js?v=20';
+import { caution } from './view-face.js?v=20';
+import { ILJU } from './content/ilju.js?v=20';
+import { gyeokOf, unseongOf } from './content/gyeok.js?v=20';
+import { buildReading } from './saju/reading.js?v=20';
+import { readingBody } from './view-reading.js?v=20';
+import { buildLifeFlow } from './saju/life-flow.js?v=20';
+import { lifeFlowBody } from './view-flow.js?v=20';
 
 const COLS = [['hour', '시주', '時'], ['day', '일주', '日'], ['month', '월주', '月'], ['year', '년주', '年']];
 const TONE = { good: ['순풍', 'good'], neutral: ['보통', 'neutral'], caution: ['주의', 'bad'] };

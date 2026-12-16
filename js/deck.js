@@ -1,16 +1,16 @@
 // deck.js — 결과 카드 묶음. 고른 질문을 맨 앞(표지 다음)에 둡니다.
-import { STEMS, BRANCHES, EL, ELEMENTS } from './saju/data.js?v=19';
-import { NICK, STRENGTH_FRIENDLY, TOPICS } from './copy.js?v=19';
-import { esc } from './util.js?v=19';
-import { topicCards } from './topic.js?v=19';
-import { ILJU } from './content/ilju.js?v=19';
-import { gyeokOf, unseongOf } from './content/gyeok.js?v=19';
-import { findCelebs } from './celeb-match.js?v=19';
-import { predictMbti, compareMbti, goodMatches, MBTI_ADJ, MBTI_LINE, DAY_NOUN, LETTER_KO } from './mbti.js?v=19';
-import { buildReading, mbtiReading } from './saju/reading.js?v=19';
-import { readingBody } from './view-reading.js?v=19';
-import { buildLifeFlow } from './saju/life-flow.js?v=19';
-import { lifeFlowBody } from './view-flow.js?v=19';
+import { STEMS, BRANCHES, EL, ELEMENTS } from './saju/data.js?v=20';
+import { NICK, STRENGTH_FRIENDLY, TOPICS } from './copy.js?v=20';
+import { esc } from './util.js?v=20';
+import { topicCards } from './topic.js?v=20';
+import { ILJU } from './content/ilju.js?v=20';
+import { gyeokOf, unseongOf } from './content/gyeok.js?v=20';
+import { findCelebs } from './celeb-match.js?v=20';
+import { predictMbti, compareMbti, goodMatches, MBTI_ADJ, MBTI_LINE, DAY_NOUN, LETTER_KO } from './mbti.js?v=20';
+import { buildReading, mbtiReading } from './saju/reading.js?v=20';
+import { readingBody } from './view-reading.js?v=20';
+import { buildLifeFlow } from './saju/life-flow.js?v=20';
+import { lifeFlowBody } from './view-flow.js?v=20';
 
 const but = t => t ? `<p class="but"><span>다만</span>${esc(t)}</p>` : '';
 const TONE = { good: '순풍', neutral: '보통', caution: '조심' };
@@ -71,7 +71,7 @@ function mbtiCards({ input, saju }) {
     ${axisBars(cmp)}
     <p class="legend2"><span class="dotp"></span>사주가 기운 쪽${actual ? '<span class="dota"></span>실제 MBTI' : ''}</p>
     <p>${esc(MBTI_LINE[pred.type])} 오행과 십신의 비율로 계산한 결과예요.</p>
-    ${actual ? `<p class="lead">실제 MBTI는 ${actual}${input.mbtiFromQuiz ? '(간이 테스트)' : ''}. 네 글자 중 ${cmp.same}개가 같아요.</p>` : '<p class="hint">MBTI를 알려 주면 타고난 나와 지금의 나를 비교해 드려요.</p>'}`));
+    ${actual ? `<p class="lead">실제 MBTI는 ${actual}${input.mbtiFromQuiz ? '(간이 테스트)' : ''}. 네 글자 중 ${cmp.same}개가 같아요.</p>${input.mbtiFromQuiz && input.mbtiAxes?.length === 4 ? `<p class="hint">간이 테스트 비중 · ${input.mbtiAxes.map(x => `${esc(x.letter)} ${+x.pct}%`).join(' · ')}</p>` : ''}` : '<p class="hint">MBTI를 알려 주면 타고난 나와 지금의 나를 비교해 드려요.</p>'}`));
   if (actual) {
     const diffs = cmp.rows.filter(r => !r.same), sames = cmp.rows.filter(r => r.same);
     out.push(card('mbti', '타고난 나 vs 지금의 나', `

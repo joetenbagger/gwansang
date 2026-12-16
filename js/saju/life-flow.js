@@ -1,6 +1,6 @@
 // 대운 계산값은 유지하고 읽는 시점을 현재로 맞춥니다. 평생 최고/최저점은 고르지 않습니다.
-import { TEN_GODS } from './data.js?v=19';
-import { GOD_SCENES } from '../content/reading-texts.js?v=19';
+import { TEN_GODS } from './data.js?v=20';
+import { GOD_SCENES } from '../content/reading-texts.js?v=20';
 
 const THEMES = {
   비견: '내가 정할 일과 함께 의논할 일을 구분하며 주도권을 다지는 흐름이에요.',

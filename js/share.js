@@ -1,8 +1,8 @@
 // share.js — 공유용 한 장 이미지 (1080×1440)
-import { STEMS, EL, ELEMENTS } from './saju/data.js?v=19';
-import { NICK, APP_NAME, STRENGTH_FRIENDLY } from './copy.js?v=19';
-import { predictMbti, MBTI_ADJ, DAY_NOUN } from './mbti.js?v=19';
-import { buildReading } from './saju/reading.js?v=19';
+import { STEMS, EL, ELEMENTS } from './saju/data.js?v=20';
+import { NICK, APP_NAME, STRENGTH_FRIENDLY } from './copy.js?v=20';
+import { predictMbti, MBTI_ADJ, DAY_NOUN } from './mbti.js?v=20';
+import { buildReading } from './saju/reading.js?v=20';
 
 const C = {
   paper: '#EED89A', card: '#F7EBC4', ink: '#241A10', ink2: '#5A4A36', rule: '#C9AE68', seal: '#B92D1A',
